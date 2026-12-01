@@ -66,28 +66,108 @@ The matrix shows four providers as an example. Fuel Gauge knows all **45 agents 
 
 ## Install
 
-From the repository root, with Orca 1.4.248 or newer, run:
+You'll copy a few commands into a terminal. No coding needed. The easiest place to run them is a terminal inside Orca. Keep Orca open while you do.
+
+### 1. Check your Orca version
+
+You need **Orca 1.4.248 or newer**. To check, run:
+
+```sh
+orca --version
+```
+
+If your terminal can't find `orca`, see [Troubleshooting install](#troubleshooting-install).
+
+### 2. Download the code
+
+If you have Git, run these two lines:
+
+```sh
+git clone https://github.com/adam93sadler-ux/fuel-gauge-for-orca.git
+cd fuel-gauge-for-orca
+```
+
+No Git? Open the [GitHub page](https://github.com/adam93sadler-ux/fuel-gauge-for-orca), click the green **Code** button, then **Download ZIP**. Unzip it, then use `cd` in your terminal to go into the unzipped folder (usually called `fuel-gauge-for-orca-main`). It's the folder that has `plugin` and `skill` inside it.
+
+Put the folder somewhere you can keep it. You'll need it again for updates, and the optional skill in step 6 runs from it.
+
+### 3. Run the install command
+
+From that folder, run:
 
 ```sh
 orca plugin install ./plugin
 ```
 
-Review the trusted-worker access shown by Orca. Repeat the command with the fingerprint it prints:
+**It has to point at the `plugin` folder.** The main project folder won't work, and neither will the GitHub web address. Orca looks for a file called `orca-plugin.json` (the plugin's description file), and that file is inside `plugin`.
 
-```sh
-orca plugin install ./plugin --approve <fingerprint>
+### 4. Approve it (this is what actually installs it)
+
+**Nothing is installed yet.** The first run only shows you what the plugin will be allowed to do, followed by a code called a fingerprint. Part of the output looks like this:
+
+```text
+local.fuel-gauge 0.3.0 needs approval before it can run.
+Approving Fuel Gauge (local.fuel-gauge 0.3.0) grants:
+- Runs its own code in a separate Node.js process on the Orca host, with your user account’s access to that machine.
+...
+Fingerprint: ap1-0123456789abcdef0123456789abcdef
 ```
 
-If disabled, run `orca plugin enable local.fuel-gauge`, then repeat with `--approve <fingerprint>` using the fingerprint for that operation. Replace the angle-bracket placeholders before running.
+This access is called "trusted-worker". It means the plugin runs with the same access to your computer as you have, so only approve code you trust. Read [Privacy and limitations](#privacy-and-limitations) to see how it uses your logins before you decide.
 
-Link the skill into your agent's skills directory. For an agent using the shared skills folder:
+If you're happy, run the command again and add `--approve` followed by **your** fingerprint:
+
+```sh
+orca plugin install ./plugin --approve ap1-0123456789abcdef0123456789abcdef
+```
+
+The code above is only an example and won't work for you. Copy the one Orca printed. The output also ends with the full approval command, ready to copy.
+
+To check that it worked, run `orca plugin list`. You should see `local.fuel-gauge` marked `running`, and **Fuel Gauge** in Orca's status bar.
+
+**Prefer clicking?** In Orca, go to **Settings → Plugins**, choose **Install plugin**, open the **Local folder** tab and enter the full path to the `plugin` folder. Read what Orca shows you before you confirm. If the plugin isn't running afterwards, enable it on the same Plugins page.
+
+### 5. Turn it on, if it's disabled
+
+Skip this if the plugin is already running. If it's disabled, run:
+
+```sh
+orca plugin enable local.fuel-gauge
+```
+
+This also takes two runs. Copy the fingerprint from this output (don't assume the one from step 4 still works), then run:
+
+```sh
+orca plugin enable local.fuel-gauge --approve <fingerprint>
+```
+
+Replace `<fingerprint>`, including the `<` and `>`, with the code Orca printed.
+
+### 6. Optional: add the companion skill
+
+The plugin works without this. The skill helps your AI agent choose a provider that still has room for the next job. These commands are for macOS and Linux, and the skill needs Bash and Python 3.
+
+Still in the `fuel-gauge-for-orca` folder, link the skill into your agent's skills folder. For an agent using the shared skills folder:
 
 ```sh
 mkdir -p ~/.agents/skills
 ln -s "$PWD/skill" ~/.agents/skills/fuel-gauge
 ```
 
-Keep the checkout in place. The reader requires Bash and Python 3. Run `./skill/scripts/read-usage.sh` to inspect a reading.
+If your agent uses a different skills folder, use that one in both commands. Claude Code, for example, uses `~/.claude/skills`.
+
+This creates a shortcut, not a copy, so don't move or delete the downloaded folder. To see a reading yourself, run `./skill/scripts/read-usage.sh`.
+
+### Troubleshooting install
+
+- **`orca` isn't found, or something else opens.** Try a terminal inside Orca. For other terminals, register the command in Orca's Settings, under **Command line**. On Linux the registered command is `orca-ide`, so type that in place of `orca`. (On Linux, plain `orca` may be the GNOME screen reader, a different program.)
+- **"is not an installable plugin: unreadable orca-plugin.json", or "Could not download … unreadable orca-plugin.json".** You pointed Orca at the wrong place, such as the main folder, the `skill` folder or the GitHub address. Go into the downloaded folder and run `orca plugin install ./plugin`.
+- **"is not a folder on the Orca host".** Your terminal is probably in the wrong place. `cd` into the downloaded folder (the one containing `plugin` and `skill`) and try again. If you ran `cd plugin`, go back up with `cd ..`.
+- **I ran the command, but nothing happened.** You've probably only done the first run. "needs approval" is expected. Run it again with `--approve` and your fingerprint, as in step 4.
+- **My fingerprint is rejected.** A fingerprint only works for the exact plugin files and access it was made for. Run the command again without `--approve`, then use the new code.
+- **Orca says plugins are turned off (`plugin_system_disabled`).** In **Settings → Plugins**, click **Turn on plugins**, then try again.
+- **Orca is too old, or `orca plugin` isn't recognised.** Check `orca --version`. If it's below 1.4.248, update Orca and try again.
+- **How do I update?** If you used Git, go into the folder and run `git pull`. If you used the ZIP, download it again and replace your old folder with the new one, keeping the same name and location. Then run `orca plugin install ./plugin` again. If Orca asks for approval, review the access and run it again with the **new** fingerprint. Expect this when the plugin's files or contributions (such as its panels and commands) have changed.
 
 ## Configuration
 
