@@ -11,7 +11,7 @@ import antigravity from './adapters/antigravity'
 import deepseek from './adapters/deepseek'
 import gemini from './adapters/gemini'
 import { run, ReadingError, type Query } from './adapters/shared'
-export { ReadingError, type Usage } from './adapters/shared'
+export { RateLimited, ReadingError, type Usage } from './adapters/shared'
 
 type Adapter = { detect(): Promise<Query | undefined> }
 const readers: Record<string, Adapter['detect']> = { amp, zcode, cursor, hermes, kimi, claude, codex, antigravity, deepseek, gemini, 'claude-agent-teams': claude }

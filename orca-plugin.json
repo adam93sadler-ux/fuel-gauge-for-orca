@@ -1,0 +1,88 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "fuel-gauge",
+  "name": "Fuel Gauge",
+  "version": "0.4.0",
+  "description": "Local AI usage and DeepSeek API balance in Orca, with a shared snapshot for the Fuel Gauge skill.",
+  "author": {
+    "name": "Fuel Gauge contributors"
+  },
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "main": "plugin/src/main.ts",
+  "pluginApi": 1,
+  "contributes": {
+    "statusBarItems": [
+      {
+        "id": "fuel-gauge",
+        "text": "Fuel Gauge \u00b7 inactive",
+        "icon": "gauge",
+        "tone": "warning",
+        "tooltip": "Click for the full usage overview and settings",
+        "command": "fuel-gauge.open"
+      }
+    ],
+    "commands": [
+      {
+        "id": "fuel-gauge.refresh",
+        "title": "Fuel Gauge: Refresh now"
+      },
+      {
+        "id": "fuel-gauge.open",
+        "title": "Fuel Gauge: Open overview"
+      }
+    ],
+    "settings": [
+      {
+        "key": "refreshMinutes",
+        "title": "Refresh interval (minutes)",
+        "type": "integer",
+        "default": 15,
+        "minimum": 1,
+        "maximum": 1440
+      },
+      {
+        "key": "hoverSummary",
+        "title": "Show usage summary on hover",
+        "description": "Off by default. When on, hovering the Fuel Gauge status bar item shows a one-line summary of each shown provider's windows. Click the item for the full overview.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "hiddenProviders",
+        "title": "Providers hidden from the overview",
+        "description": "Provider IDs to leave out of the overview panel and the hover summary, separated by commas (for example: codex, deepseek). Empty shows them all. The Settings tab of the Fuel Gauge panel edits this for you.",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "statusBarProviders",
+        "title": "Show in status bar",
+        "description": "Provider IDs to add to the status bar text, separated by commas (for example: antigravity). Each shows its most-used windows with their labels, like \"Antigravity wk 55%\". Empty shows none. The Settings tab of the Fuel Gauge panel edits this for you.",
+        "type": "string",
+        "default": ""
+      }
+    ],
+    "panels": [
+      {
+        "id": "overview",
+        "title": "Fuel Gauge",
+        "icon": "gauge",
+        "ui": "components",
+        "entry": "plugin/src/panel.tsx"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "storage:own"
+    }
+  ]
+}

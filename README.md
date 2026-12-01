@@ -1,8 +1,20 @@
 # ![Fuel Gauge for Orca — Route each tier to the provider with room.](docs/hero.svg)
 
-Fuel Gauge pairs an Orca status-bar plugin with an agent skill. The plugin reads provider allowances and reset times. When an orchestrating agent assigns a job, the skill helps it find a model at the requested tier on a provider with enough room to finish. Use subscriptions before their allowances reset and save metered APIs for last.
+Fuel Gauge pairs an Orca plugin with an agent skill. The plugin reads provider allowances and reset times, and shows them in a status bar item and a side panel. When an orchestrating agent assigns a job, the skill helps it find a model at the requested tier on a provider with enough room to finish. Use subscriptions before their allowances reset and save metered APIs for last.
 
 ![Provider readings flow through the plugin and local snapshot into the routing skill](docs/architecture.svg)
+
+## New in 0.4.0: see your usage in Fuel Gauge
+
+At first, Fuel Gauge kept its status bar item minimal because Orca showed usage itself. Orca's built-in usage display has since stopped showing Antigravity, and it doesn't show every provider Fuel Gauge reads. Fuel Gauge was already reading that usage for the skill, so it now shows it to you too, for every provider it can read, including Antigravity.
+
+![Illustration with made-up numbers: the Usage tab with a card and usage bars for each provider, and the Settings tab with the refresh interval and per-provider switches](docs/usage-panel.svg)
+
+- **Usage panel.** Click **Fuel Gauge** in the status bar to open a side panel. It lands on **Usage**: one card per provider with its logo, a bar for each usage window (5-hour, weekly, model pools and so on) that fills to the percent used, and the time until it resets. Balances show as amounts.
+- **Settings tab.** Set the refresh interval, turn on an optional hover summary, and choose which providers appear where. See [Configuration](#configuration).
+- **Simpler install.** Orca can now install Fuel Gauge straight from GitHub.
+
+Provider logos are credited in [NOTICE.md](NOTICE.md). Coming from 0.3.0? See [Upgrading from 0.3.0](#upgrading-from-030).
 
 ## Adaptive routing
 
@@ -78,64 +90,61 @@ orca --version
 
 If your terminal can't find `orca`, see [Troubleshooting install](#troubleshooting-install).
 
-### 2. Download the code
+### 2. Install it straight from GitHub
 
-If you have Git, run these two lines:
+Run:
+
+```sh
+orca plugin install adam93sadler-ux/fuel-gauge-for-orca
+```
+
+Or, in Orca, go to **Settings → Plugins**, choose **Install plugin** and paste the GitHub link, `https://github.com/adam93sadler-ux/fuel-gauge-for-orca`. Orca installs the newest release tag (such as `v0.4.0`).
+
+Either way, nothing is installed until you approve it in the next step.
+
+**Prefer a copy on your computer?** Download the code, then install from its folder:
 
 ```sh
 git clone https://github.com/adam93sadler-ux/fuel-gauge-for-orca.git
 cd fuel-gauge-for-orca
+orca plugin install .
 ```
 
-No Git? Open the [GitHub page](https://github.com/adam93sadler-ux/fuel-gauge-for-orca), click the green **Code** button, then **Download ZIP**. Unzip it, then use `cd` in your terminal to go into the unzipped folder (usually called `fuel-gauge-for-orca-main`). It's the folder that has `plugin` and `skill` inside it.
+No Git? On the [GitHub page](https://github.com/adam93sadler-ux/fuel-gauge-for-orca), click the green **Code** button, then **Download ZIP**, unzip it and run `orca plugin install .` from the unzipped folder (usually called `fuel-gauge-for-orca-main`, the one with `orca-plugin.json`, `plugin` and `skill` inside). In **Settings → Plugins → Install plugin**, the **Local folder** tab takes the same folder. Keep the folder if you want the optional skill in step 5, which runs from it.
 
-Put the folder somewhere you can keep it. You'll need it again for updates, and the optional skill in step 6 runs from it.
-
-### 3. Run the install command
-
-From that folder, run:
-
-```sh
-orca plugin install ./plugin
-```
-
-**It has to point at the `plugin` folder.** The main project folder won't work, and neither will the GitHub web address. Orca looks for a file called `orca-plugin.json` (the plugin's description file), and that file is inside `plugin`.
-
-### 4. Approve it (this is what actually installs it)
+### 3. Approve it (this is what actually installs it)
 
 **Nothing is installed yet.** The first run only shows you what the plugin will be allowed to do, followed by a code called a fingerprint. Part of the output looks like this:
 
 ```text
-local.fuel-gauge 0.3.0 needs approval before it can run.
-Approving Fuel Gauge (local.fuel-gauge 0.3.0) grants:
+local.fuel-gauge 0.4.0 needs approval before it can run.
+Approving Fuel Gauge (local.fuel-gauge 0.4.0) grants:
 - Runs its own code in a separate Node.js process on the Orca host, with your user account’s access to that machine.
 ...
 Fingerprint: ap1-0123456789abcdef0123456789abcdef
 ```
 
-This access is called "trusted-worker". It means the plugin runs with the same access to your computer as you have, so only approve code you trust. Read [Privacy and limitations](#privacy-and-limitations) to see how it uses your logins before you decide.
+(Installed from GitHub, the name before `fuel-gauge` differs from `local`.) This access is called "trusted-worker". It means the plugin runs with the same access to your computer as you have, so only approve code you trust. Read [Privacy and limitations](#privacy-and-limitations) to see what it reads and where it connects before you decide.
 
-If you're happy, run the command again and add `--approve` followed by **your** fingerprint:
+If you're happy, run the same install command again and add `--approve` followed by **your** fingerprint, for example:
 
 ```sh
-orca plugin install ./plugin --approve ap1-0123456789abcdef0123456789abcdef
+orca plugin install adam93sadler-ux/fuel-gauge-for-orca --approve ap1-0123456789abcdef0123456789abcdef
 ```
 
-The code above is only an example and won't work for you. Copy the one Orca printed. The output also ends with the full approval command, ready to copy.
+The code above is only an example and won't work for you. Copy the one Orca printed. The output also ends with the full approval command, ready to copy. In **Settings → Plugins**, Orca shows the same access and asks you to confirm.
 
-To check that it worked, run `orca plugin list`. You should see `local.fuel-gauge` marked `running`, and **Fuel Gauge** in Orca's status bar.
+To check that it worked, run `orca plugin list`. You should see Fuel Gauge marked `running`, and **Fuel Gauge** in Orca's status bar.
 
-**Prefer clicking?** In Orca, go to **Settings → Plugins**, choose **Install plugin**, open the **Local folder** tab and enter the full path to the `plugin` folder. Read what Orca shows you before you confirm. If the plugin isn't running afterwards, enable it on the same Plugins page.
+### 4. Turn it on, if it's disabled
 
-### 5. Turn it on, if it's disabled
-
-Skip this if the plugin is already running. If it's disabled, run:
+Skip this if the plugin is already running. If it's disabled, run (with the name `orca plugin list` shows, if it isn't `local.fuel-gauge`):
 
 ```sh
 orca plugin enable local.fuel-gauge
 ```
 
-This also takes two runs. Copy the fingerprint from this output (don't assume the one from step 4 still works), then run:
+This also takes two runs. Copy the fingerprint from this output (don't assume the one from step 3 still works), then run:
 
 ```sh
 orca plugin enable local.fuel-gauge --approve <fingerprint>
@@ -143,11 +152,11 @@ orca plugin enable local.fuel-gauge --approve <fingerprint>
 
 Replace `<fingerprint>`, including the `<` and `>`, with the code Orca printed.
 
-### 6. Optional: add the companion skill
+### 5. Optional: add the companion skill
 
-The plugin works without this. The skill helps your AI agent choose a provider that still has room for the next job. These commands are for macOS and Linux, and the skill needs Bash and Python 3.
+The plugin works without this. The skill helps your AI agent choose a provider that still has room for the next job. These commands are for macOS and Linux, and the skill needs Bash and Python 3. The skill runs from a copy on your computer, so download the code as in step 2 if you installed from GitHub.
 
-Still in the `fuel-gauge-for-orca` folder, link the skill into your agent's skills folder. For an agent using the shared skills folder:
+In the `fuel-gauge-for-orca` folder, link the skill into your agent's skills folder. For an agent using the shared skills folder:
 
 ```sh
 mkdir -p ~/.agents/skills
@@ -158,30 +167,88 @@ If your agent uses a different skills folder, use that one in both commands. Cla
 
 This creates a shortcut, not a copy, so don't move or delete the downloaded folder. To see a reading yourself, run `./skill/scripts/read-usage.sh`.
 
+### Upgrading from 0.3.0
+
+0.3.0 was installed from the `plugin` folder. That folder no longer holds `orca-plugin.json`, so install again from the new source:
+
+1. Remove the old copy, so you don't end up with two Fuel Gauges: `orca plugin uninstall local.fuel-gauge` (check the name with `orca plugin list`).
+2. Install from GitHub as in step 2, or run `git pull` in your downloaded folder and then `orca plugin install .`.
+3. Approve the **new** fingerprint, as in step 3.
+4. Open the panel's **Settings** tab and check your refresh interval. Set it again if it's back to 15 minutes.
+
+Your snapshot, history and ignored-providers files in `~/.local/share/fuel-gauge/` are kept. If you linked the companion skill, keep that downloaded folder where it is.
+
 ### Troubleshooting install
 
 - **`orca` isn't found, or something else opens.** Try a terminal inside Orca. For other terminals, register the command in Orca's Settings, under **Command line**. On Linux the registered command is `orca-ide`, so type that in place of `orca`. (On Linux, plain `orca` may be the GNOME screen reader, a different program.)
-- **"is not an installable plugin: unreadable orca-plugin.json", or "Could not download … unreadable orca-plugin.json".** You pointed Orca at the wrong place, such as the main folder, the `skill` folder or the GitHub address. Go into the downloaded folder and run `orca plugin install ./plugin`.
-- **"is not a folder on the Orca host".** Your terminal is probably in the wrong place. `cd` into the downloaded folder (the one containing `plugin` and `skill`) and try again. If you ran `cd plugin`, go back up with `cd ..`.
-- **I ran the command, but nothing happened.** You've probably only done the first run. "needs approval" is expected. Run it again with `--approve` and your fingerprint, as in step 4.
+- **"is not an installable plugin: unreadable orca-plugin.json", or "Could not download … unreadable orca-plugin.json".** You pointed Orca at the wrong place, such as the `plugin` or `skill` folder, or a GitHub link to a subfolder. Use `adam93sadler-ux/fuel-gauge-for-orca`, the plain GitHub link, or the main downloaded folder (the one with `orca-plugin.json` in it). Versions before 0.4.0 kept `orca-plugin.json` inside `plugin`; for those, run `orca plugin install ./plugin`.
+- **"is not a folder on the Orca host".** Your terminal is probably in the wrong place. `cd` into the downloaded folder (the one containing `orca-plugin.json`, `plugin` and `skill`) and try again. If you ran `cd plugin`, go back up with `cd ..`.
+- **I ran the command, but nothing happened.** You've probably only done the first run. "needs approval" is expected. Run it again with `--approve` and your fingerprint, as in step 3.
 - **My fingerprint is rejected.** A fingerprint only works for the exact plugin files and access it was made for. Run the command again without `--approve`, then use the new code.
 - **Orca says plugins are turned off (`plugin_system_disabled`).** In **Settings → Plugins**, click **Turn on plugins**, then try again.
 - **Orca is too old, or `orca plugin` isn't recognised.** Check `orca --version`. If it's below 1.4.248, update Orca and try again.
-- **How do I update?** If you used Git, go into the folder and run `git pull`. If you used the ZIP, download it again and replace your old folder with the new one, keeping the same name and location. Then run `orca plugin install ./plugin` again. If Orca asks for approval, review the access and run it again with the **new** fingerprint. Expect this when the plugin's files or contributions (such as its panels and commands) have changed.
+- **I see two Fuel Gauges.** You have a GitHub copy and a folder copy. Run `orca plugin list`, then `orca plugin uninstall` the one you don't want.
+- **Clicking Fuel Gauge doesn't open the panel.** Check `orca plugin list` shows it as `running`. You can also run **Fuel Gauge: Open overview** from the command palette.
+- **A provider is missing from the Usage tab.** It only appears once Fuel Gauge has read usage for it. Sign in to that agent, then choose **Refresh now**. Also check it isn't switched off in **Settings** or listed in `ignored-providers.json`.
+- **How do I update?** Installed from GitHub: run `orca plugin update`, or the install command again. From a folder: if you used Git, go into the folder and run `git pull`; if you used the ZIP, download it again and replace your old folder with the new one, keeping the same name and location. Then run `orca plugin install .` again. If Orca asks for approval, review the access and run it again with the **new** fingerprint. Expect this when the plugin's files or contributions (such as its panels and commands) have changed.
 
 ## Configuration
 
-![Status bar examples showing a recent refresh and an inactive gauge](docs/status-bar.svg)
+![Status bar examples: a recent refresh, a chosen provider's usage, and an inactive gauge](docs/status-bar.svg)
 
-Click **Fuel Gauge** in the status bar to open its controls. The minutes field shows the current interval. Enter a whole number from 1 to 1440 and choose **Save interval** or press Enter. Invalid input uses the 15-minute default. Choose **Refresh now** to check all providers immediately, or use **Fuel Gauge: Refresh now** from the command palette.
+Click **Fuel Gauge** in the status bar to open its side panel. It has two tabs.
 
-The same setting is available in Orca under **Settings → Plugins → Fuel Gauge**. Changes take effect immediately and apply to every provider.
+### Usage tab
 
-During heavy testing, fixed polling missed allowances running out in time and some jobs stopped on usage limits. Use a shorter interval for heavy sessions and a longer one for light use. The default is 15 minutes.
+The panel opens here. Each provider gets a card with its logo, and a bar for each usage window it reports: 5-hour, weekly, model pools or anything else. Each bar fills to the percent used and shows the time until it resets. Balances (such as DeepSeek's) show as amounts. New or renamed windows appear on their own. **Refresh now** checks every provider straight away. The panel follows Orca's light and dark themes.
 
-The bar becomes inactive after 1.5 refresh intervals. Its age describes the last snapshot write. Check each provider’s status for individual failures.
+- **Claude Agent Teams** uses your Claude allowance, so it shares Claude's reading and appears on the Claude card.
+- **Rate limits.** If a provider rate limits Fuel Gauge, its card keeps the last good reading on screen, with its age, while Fuel Gauge backs off. It waits as long as the provider asks (Retry-After), otherwise 15 minutes, doubling up to 1 hour. Orca's own usage display reads the same Claude usage endpoint with the same login, so the two share one allowance of requests. Fuel Gauge makes one Claude call per check and doesn't check early after a restart.
 
-To skip providers, create a JSON array at `~/.local/share/fuel-gauge/ignored-providers.json`, for example `["antigravity", "deepseek"]`. Remove an ID to resume collection.
+### Settings tab
+
+The **General** card holds:
+
+- **Refresh interval (minutes).** A whole number from 1 to 1440, used for every provider. Choose **Save interval** or press Enter. The default is 15 minutes, and invalid input uses it. Use a shorter interval for heavy sessions and a longer one for light use: during heavy testing, slower checks missed allowances running out and some jobs stopped on usage limits.
+- **Show usage summary on hover.** Off by default.
+
+Each provider also has its own card with two switches:
+
+- **Show in overview and hover summary.** On by default.
+- **Show in status bar.** Off by default. It adds that provider to the status bar text, for example `Antigravity wk 55%`.
+
+Installed agents with no usage data are listed at the bottom of the tab. The same settings are in **Settings → Plugins → Fuel Gauge**:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Refresh interval (minutes) | 15 | How often every provider is checked (1 to 1440). |
+| Show usage summary on hover | Off | The one-line hover summary. |
+| Providers hidden from the overview | Empty | Provider IDs to leave out of the panel and the hover summary, comma-separated, such as `codex, deepseek`. |
+| Show in status bar | Empty | Provider IDs to add to the status bar text, comma-separated, such as `antigravity, claude`. |
+
+You can also use **Fuel Gauge: Refresh now** from the command palette.
+
+### Hover summary
+
+When turned on, hovering **Fuel Gauge** shows a one-line summary with each window labelled (made-up numbers):
+
+```text
+Claude 5h 25% · wk 60% | Codex wk 70% | Antigravity wk 55% | DeepSeek $12.34 | Click for full overview
+```
+
+The label comes from the window's length (`5h`, `wk` for a week, `mo` for a month), plus a short name when a provider has several windows of the same length, such as Antigravity's model pools (`Gemini wk`). Orca's tooltips are plain text, up to 256 characters with no line breaks or images, which is why the full view lives in the panel. If the summary doesn't fit, Fuel Gauge drops each provider's least-used windows first, then uses short names, then shows `+N more`.
+
+### Providers in the status bar
+
+With a provider chosen, the status bar reads something like `Fuel Gauge · Antigravity wk 55% · 3m ago`. None are chosen by default. Orca limits this text to 64 characters, so Fuel Gauge keeps the most-used windows, then uses short names (such as `AG` for Antigravity and `DS` for DeepSeek), then drops the "Fuel Gauge" label, then shows `+N` for providers that don't fit.
+
+The bar becomes inactive after 1.5 refresh intervals. Its age describes the last snapshot write. Check each provider's card for individual failures.
+
+To stop collecting a provider altogether, create a JSON array at `~/.local/share/fuel-gauge/ignored-providers.json`, for example `["codex", "deepseek"]`. Ignored providers never appear. Remove an ID to resume collection.
+
+### Logos
+
+Provider logos are bundled with the plugin, so nothing is fetched while it runs. Most come from [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT). Agents with no openly licensed logo get a lettered tile. The logos are trademarks of their owners and are only used to identify each provider. [NOTICE.md](NOTICE.md) lists each source and licence.
 
 ## Snapshot format
 
@@ -200,15 +267,15 @@ The plugin atomically replaces `~/.local/share/fuel-gauge/latest.json`. This fic
 }
 ```
 
-Balance readings include a `balances` array of currency and total pairs. A failed reading includes an error and the last successful timestamp if known. Ignored providers are omitted.
+Balance readings include a `balances` array of currency and total pairs. A failed reading includes an error and the last successful timestamp if known. A rate-limited reading may keep the last good windows or balances, marked `"stale": true` with `"ok": false`, so the skill still treats that provider as not reporting. The skill keeps up to 500 history lines in `readings.jsonl` and tracks quiet-provider notices in `provider-state.json`. Ignored providers are omitted. The plugin also keeps each provider's last successful time and any rate-limit wait in its own Orca storage.
 
 ## Privacy and limitations
 
-The plugin uses local logins. Direct authenticated requests go only to the corresponding provider host and reject redirects. Antigravity delegates to the local provider CLI. Some usage endpoints are unofficial and may change. A missing login, incompatible CLI or changed response can leave a provider without a reading. The skill keeps up to 500 local history entries and tracks providers that stop reporting. Treat snapshots, balances and transcripts as private. See [Security](SECURITY.md).
+The plugin uses local logins. Direct authenticated requests go only to the corresponding provider host and reject redirects. Antigravity delegates to the local provider CLI. Clicking the status bar item runs the local `orca` command to open the panel. Some usage endpoints are unofficial and may change. A missing login, incompatible CLI or changed response can leave a provider without a reading. The skill keeps a local history and tracks providers that stop reporting. Treat snapshots, balances and transcripts as private. See [Security](SECURITY.md).
 
 ## FAQ
 
-**Does the plugin launch jobs?** The orchestrating agent makes the routing decision. The status bar collects readings and supports manual refresh.
+**Does the plugin launch jobs?** The orchestrating agent makes the routing decision. The plugin collects and shows readings and supports manual refresh.
 
 **Can the skill run without the plugin?** When a snapshot is absent or older than twice its refresh interval, the reader checks local Codex session logs and Claude limit rejections. Antigravity quota and DeepSeek balance then require an owner-supplied reading.
 

@@ -43,6 +43,18 @@ export async function login(path: string): Promise<RecordValue | undefined> {
 
 export class ReadingError extends Error {}
 
+/** HTTP 429. `retryAfterMs` comes from the reply's Retry-After header when it has one. */
+export class RateLimited extends ReadingError {
+  constructor(readonly retryAfterMs?: number) { super('usage endpoint is rate limiting requests') }
+}
+
+function retryAfter(value: string | null): number | undefined {
+  if (!value) return
+  const seconds = Number(value)
+  const ms = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(value) - Date.now()
+  return Number.isFinite(ms) && ms > 0 ? Math.min(ms, 24 * 3_600_000) : undefined
+}
+
 export async function api(url: string, token: string, headers: Record<string, string> = {}) {
   const signal = AbortSignal.timeout(12_000)
   try {
@@ -52,9 +64,9 @@ export async function api(url: string, token: string, headers: Record<string, st
     })
     if (!response.ok) {
       await response.body?.cancel()
+      if (response.status === 429) throw new RateLimited(retryAfter(response.headers.get('retry-after')))
       throw new ReadingError(
         response.status === 401 || response.status === 403 ? 'login rejected'
-          : response.status === 429 ? 'usage endpoint is rate limiting requests'
           : `usage endpoint returned HTTP ${response.status}`
       )
     }
