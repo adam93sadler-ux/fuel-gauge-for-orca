@@ -95,22 +95,22 @@ If your terminal can't find `orca`, see [Troubleshooting install](#troubleshooti
 Run:
 
 ```sh
-orca plugin install adam93sadler-ux/fuel-gauge-for-orca
+orca plugin install adamski93/fuel-gauge-for-orca
 ```
 
-Or, in Orca, go to **Settings → Plugins**, choose **Install plugin** and paste the GitHub link, `https://github.com/adam93sadler-ux/fuel-gauge-for-orca`. Orca installs the newest release tag (such as `v0.4.0`).
+Or, in Orca, go to **Settings → Plugins**, choose **Install plugin** and paste the GitHub link, `https://github.com/adamski93/fuel-gauge-for-orca`. Orca installs the newest release tag (such as `v0.4.0`).
 
 Either way, nothing is installed until you approve it in the next step.
 
 **Prefer a copy on your computer?** Download the code, then install from its folder:
 
 ```sh
-git clone https://github.com/adam93sadler-ux/fuel-gauge-for-orca.git
+git clone https://github.com/adamski93/fuel-gauge-for-orca.git
 cd fuel-gauge-for-orca
 orca plugin install .
 ```
 
-No Git? On the [GitHub page](https://github.com/adam93sadler-ux/fuel-gauge-for-orca), click the green **Code** button, then **Download ZIP**, unzip it and run `orca plugin install .` from the unzipped folder (usually called `fuel-gauge-for-orca-main`, the one with `orca-plugin.json`, `plugin` and `skill` inside). In **Settings → Plugins → Install plugin**, the **Local folder** tab takes the same folder. Keep the folder if you want the optional skill in step 5, which runs from it.
+No Git? On the [GitHub page](https://github.com/adamski93/fuel-gauge-for-orca), click the green **Code** button, then **Download ZIP**, unzip it and run `orca plugin install .` from the unzipped folder (usually called `fuel-gauge-for-orca-main`, the one with `orca-plugin.json`, `plugin` and `skill` inside). In **Settings → Plugins → Install plugin**, the **Local folder** tab takes the same folder. Keep the folder if you want the optional skill in step 5, which runs from it.
 
 ### 3. Approve it (this is what actually installs it)
 
@@ -129,7 +129,7 @@ Fingerprint: ap1-0123456789abcdef0123456789abcdef
 If you're happy, run the same install command again and add `--approve` followed by **your** fingerprint, for example:
 
 ```sh
-orca plugin install adam93sadler-ux/fuel-gauge-for-orca --approve ap1-0123456789abcdef0123456789abcdef
+orca plugin install adamski93/fuel-gauge-for-orca --approve ap1-0123456789abcdef0123456789abcdef
 ```
 
 The code above is only an example and won't work for you. Copy the one Orca printed. The output also ends with the full approval command, ready to copy. In **Settings → Plugins**, Orca shows the same access and asks you to confirm.
@@ -178,10 +178,19 @@ This creates a shortcut, not a copy, so don't move or delete the downloaded fold
 
 Your snapshot, history and ignored-providers files in `~/.local/share/fuel-gauge/` are kept. If you linked the companion skill, keep that downloaded folder where it is.
 
+### Moving from the old GitHub name
+
+The repository moved to `github.com/adamski93/fuel-gauge-for-orca` (the account was renamed from `adam93sadler-ux`). Orca builds a GitHub-installed plugin's ID from the owner name, so the ID changed from `adam93sadler-ux.fuel-gauge` to `adamski93.fuel-gauge`. If you installed from GitHub under the old name, reinstall from the new one:
+
+1. Check the old copy's exact ID with `orca plugin list`, then remove it: `orca plugin uninstall adam93sadler-ux.fuel-gauge`.
+2. Install again: `orca plugin install adamski93/fuel-gauge-for-orca`, and approve the new fingerprint.
+
+Your snapshot, history and ignored-providers files in `~/.local/share/fuel-gauge/` are kept. Copies installed from a downloaded folder (`local.fuel-gauge`) are not affected.
+
 ### Troubleshooting install
 
 - **`orca` isn't found, or something else opens.** Try a terminal inside Orca. For other terminals, register the command in Orca's Settings, under **Command line**. On Linux the registered command is `orca-ide`, so type that in place of `orca`. (On Linux, plain `orca` may be the GNOME screen reader, a different program.)
-- **"is not an installable plugin: unreadable orca-plugin.json", or "Could not download … unreadable orca-plugin.json".** You pointed Orca at the wrong place, such as the `plugin` or `skill` folder, or a GitHub link to a subfolder. Use `adam93sadler-ux/fuel-gauge-for-orca`, the plain GitHub link, or the main downloaded folder (the one with `orca-plugin.json` in it). Versions before 0.4.0 kept `orca-plugin.json` inside `plugin`; for those, run `orca plugin install ./plugin`.
+- **"is not an installable plugin: unreadable orca-plugin.json", or "Could not download … unreadable orca-plugin.json".** You pointed Orca at the wrong place, such as the `plugin` or `skill` folder, or a GitHub link to a subfolder. Use `adamski93/fuel-gauge-for-orca`, the plain GitHub link, or the main downloaded folder (the one with `orca-plugin.json` in it). Versions before 0.4.0 kept `orca-plugin.json` inside `plugin`; for those, run `orca plugin install ./plugin`.
 - **"is not a folder on the Orca host".** Your terminal is probably in the wrong place. `cd` into the downloaded folder (the one containing `orca-plugin.json`, `plugin` and `skill`) and try again. If you ran `cd plugin`, go back up with `cd ..`.
 - **I ran the command, but nothing happened.** You've probably only done the first run. "needs approval" is expected. Run it again with `--approve` and your fingerprint, as in step 3.
 - **My fingerprint is rejected.** A fingerprint only works for the exact plugin files and access it was made for. Run the command again without `--approve`, then use the new code.
